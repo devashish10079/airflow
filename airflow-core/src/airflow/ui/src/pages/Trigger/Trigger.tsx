@@ -31,6 +31,7 @@ import { NavTabs } from "src/layouts/Details/NavTabs";
 import { TriggerUsedBy } from "src/pages/Triggers/TriggerUsedBy";
 import { TriggersForbidden } from "src/pages/Triggers/TriggersForbidden";
 import { getTriggerClassName } from "src/pages/Triggers/getTriggerClassName";
+import { shouldPollTriggers } from "src/pages/Triggers/shouldPollTriggers";
 
 import { BreadcrumbRow, CrumbLink, CrumbStack, CrumbText } from "src/components/Breadcrumb";
 import { ErrorAlert } from "src/components/ErrorAlert";
@@ -46,13 +47,13 @@ export const Trigger = () => {
   const refetchInterval = useAutoRefresh({});
 
   // Kept current for the tabs too, which read the same query: a trigger's status and failures change
-  // on their own. Polling stops on an error, which is a 404 once the trigger has fired or is no longer used.
+  // on their own. Keep polling through transient errors until the trigger is gone or access is denied.
   const {
     data: trigger,
     error,
     isLoading,
   } = useTriggerServiceGetTrigger({ triggerId: Number(triggerId) }, undefined, {
-    refetchInterval: ({ state }) => state.status !== "error" && refetchInterval,
+    refetchInterval: ({ state }) => shouldPollTriggers(state.error) && refetchInterval,
   });
 
   useDocumentTitle(`${translate("common:trigger_one")} ${triggerId}`);

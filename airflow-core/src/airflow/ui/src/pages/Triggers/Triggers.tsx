@@ -54,6 +54,7 @@ import { TriggerUsedBy } from "./TriggerUsedBy";
 import { TriggersForbidden } from "./TriggersForbidden";
 import { getScheduledDagIds } from "./getScheduledDagIds";
 import { getTriggerClassName } from "./getTriggerClassName";
+import { shouldPollTriggers } from "./shouldPollTriggers";
 
 type TriggerRow = { row: { original: TriggerDetailResponse } };
 
@@ -220,7 +221,7 @@ export const Triggers = () => {
     undefined,
     {
       placeholderData: (prev) => prev,
-      refetchInterval: ({ state }) => state.status !== "error" && refetchInterval,
+      refetchInterval: ({ state }) => shouldPollTriggers(state.error) && refetchInterval,
     },
   );
 
